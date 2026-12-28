@@ -1,36 +1,30 @@
-# 6-DOF Robotic Arm: Teleoperation & Kinematic Simulation
+# 6-DOF Split-Brain Teleoperated Robotic Arm
 
-Hardware control loops, computer vision pipelines, and mathematical simulation models for a 6-Degree-of-Freedom (DOF) robotic manipulator. This project bridges physical teleoperation via real-time hand-tracking with spatial kinematic modeling in CoppeliaSim.
+**1st Prize — RoboClash Robotics Competition (Nov 2026)**  
+**Demo Video:** [Watch 45s Live Teleoperation Demo](https://youtu.be/YOUR_UNLISTED_VIDEO_ID)
 
----
-
-### 🧠 System Architecture
-
-#### 1. Real-Time Teleoperation Pipeline (Physical)
-* **Perception:** Real-time 21-point hand landmark tracking using **Python**, **OpenCV**, and **MediaPipe**.
-* **Signal Conditioning:** Spatial coordinate smoothing via Exponential Moving Average (EMA) filters to suppress jitter before mapping to joint space.
-* **Actuation Interface:** Serial UART packet transmission to an **ESP32**, interfacing over I2C with a **PCA9685** 16-channel PWM driver to control 6 servo actuators under an external 5V/10A power supply.
-
-#### 2. Digital Kinematic Simulation
-* **Simulation Engine:** Modeled in **CoppeliaSim** using a Universal Robots UR5 manipulator.
-* **Mobility Verification:** Degrees of freedom validated via Grübler's formula for spatial mechanisms:
-  $$m = 6(n - 1 - j) + \sum_{i=1}^{j} f_i$$
-* **Kinematics:** Forward and inverse kinematics formulated using screw axes, matrix exponentials in $SE(3)$, and the Product of Exponentials (PoE) formula:
-  $$T(\theta) = e^{[\mathcal{S}_1]\theta_1} e^{[\mathcal{S}_2]\theta_2} \cdots e^{[\mathcal{S}_n]\theta_n} M$$
+Real-time teleoperation of a 6-DOF robotic arm using a split-brain edge-compute architecture: macOS handles computer vision (`OpenCV` + `MediaPipe`) while an `ESP32` handles IMU filtering (`MPU-6050`), serial/UDP communication, and servo PWM actuation (`PCA9685`) at **~40 Hz**.
 
 ---
 
-### 🛠️ Tech Stack & Dependencies
-* **Languages:** C++, Python 3.8+
-* **Libraries:** OpenCV, MediaPipe, NumPy, PySerial
-* **Hardware:** ESP32 DevKit, PCA9685 PWM Driver, 6x Servos, External 5V/10A SMPS
-* **Simulation:** CoppeliaSim
+## System Architecture
 
----
+- **Host Vision Pipeline (`hand_tracker.py`, `robotic_arm.py`):** 21-point hand landmark tracking using **Python**, **OpenCV**, and **MediaPipe**, mapped via analytical 2D planar inverse kinematics (`8.5 cm` shoulder height, `11.2 cm` gripper-tip offset) with dynamic ground clearance and pinch/flex gripper triggers.
+- **Filtering & Smoothing (`kalman_filter.py`):** **1D Kalman filter** on MPU-6050 IMU angles paired with **Exponential Moving Average (EMA)** smoothing to reduce sensor jitter without adding heavy lag.
+- **Embedded Actuation:** `115200`-baud UART/Serial (and UDP) control loop at **~40 Hz** sending target angles from the host to an **ESP32**, which drives 6 servos over I2C via a **PCA9685** 16-channel PWM driver on an external 5V/10A supply.
 
-### ⚙️ Getting Started
+## Simulation & Mathematical Study (*Modern Robotics*)
+- Separate kinematic study modeled in **CoppeliaSim** (UR5 manipulator) validating spatial mobility via Grübler's formula and forward/inverse kinematics via screw axes and Product of Exponentials (PoE) in $SE(3)$. *(Note: physical arm runs analytical 2D planar IK above.)*
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/raazankit/6dof-robotic-arm.git](https://github.com/raazankit/6dof-robotic-arm.git)
-   cd 6dof-robotic-arm
+## Tech Stack
+- **Languages:** Python 3.8+, C++ (ESP32 firmware)
+- **Libraries:** OpenCV, MediaPipe, NumPy, PySerial
+- **Hardware:** ESP32 DevKit, MPU-6050 IMU, Flex Sensor, PCA9685 PWM Driver, 6x Servos, External 5V/10A SMPS
+
+## Getting Started
+
+```bash
+git clone [https://github.com/raazankit/6dof-robotic-arm.git](https://github.com/raazankit/6dof-robotic-arm.git)
+cd 6dof-robotic-arm
+pip install -r requirements.txt
+python robotic_arm.py
