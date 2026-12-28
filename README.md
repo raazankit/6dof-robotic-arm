@@ -1,7 +1,6 @@
 # 6-DOF Split-Brain Teleoperated Robotic Arm
 
 **1st Prize — RoboClash Robotics Competition (Nov 2026)**  
-**Demo Video:** [Watch 45s Live Teleoperation Demo](https://youtu.be/YOUR_UNLISTED_VIDEO_ID)
 
 Real-time teleoperation of a 6-DOF robotic arm using a split-brain edge-compute architecture: macOS handles computer vision (`OpenCV` + `MediaPipe`) while an `ESP32` handles IMU filtering (`MPU-6050`), serial/UDP communication, and servo PWM actuation (`PCA9685`) at **~40 Hz**.
 
